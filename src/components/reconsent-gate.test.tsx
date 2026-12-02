@@ -1,11 +1,14 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { LegalConsent } from '../context/auth-context';
 import { ReconsentGate } from './reconsent-gate';
 
 const mocks = vi.hoisted(() => ({
-  acceptReconsent: vi.fn().mockResolvedValue(undefined),
-  signOut: vi.fn().mockResolvedValue(undefined),
+  acceptReconsent: vi.fn(),
+  retryLegal: vi.fn(),
+  signOut: vi.fn(),
+  legal: { status: 'requerido' } as LegalConsent,
 }));
 
 vi.mock('../lib/api', () => ({
@@ -25,15 +28,36 @@ vi.mock('../context/auth-context', () => ({
     ready: true,
     configured: true,
     signOut: mocks.signOut,
-    reconsent: { requerido: true, terminos_version: '2026-10', privacidad_version: '2026-10' },
+    legal: mocks.legal,
+    retryLegal: mocks.retryLegal,
     acceptReconsent: mocks.acceptReconsent,
   }),
 }));
 
-describe('revalidación de términos a una cuenta existente', () => {
-  it('no deja continuar hasta aceptar los dos documentos', async () => {
-    render(<ReconsentGate />);
+const requerido: LegalConsent = {
+  status: 'requerido',
+  reconsent: { requerido: true, terminos_version: '2026-10', privacidad_version: '2026-10' },
+};
 
+const montar = () =>
+  render(
+    <ReconsentGate>
+      <p>Sitio del cliente</p>
+    </ReconsentGate>,
+  );
+
+describe('revalidación de términos a una cuenta existente', () => {
+  beforeEach(() => {
+    mocks.acceptReconsent.mockReset().mockResolvedValue(undefined);
+    mocks.signOut.mockReset().mockResolvedValue(undefined);
+    mocks.retryLegal.mockReset();
+    mocks.legal = requerido;
+  });
+
+  it('no deja continuar hasta aceptar los dos documentos', async () => {
+    montar();
+
+    expect(screen.queryByText('Sitio del cliente')).toBeNull();
     expect(screen.getByText(/Actualizamos los términos/)).toBeTruthy();
     const continuar = screen.getByRole('button', { name: 'Aceptar y continuar' });
     expect(continuar).toHaveProperty('disabled', true);
@@ -49,8 +73,33 @@ describe('revalidación de términos a una cuenta existente', () => {
   });
 
   it('ofrece cerrar sesión a quien no quiere aceptar', async () => {
-    render(<ReconsentGate />);
+    montar();
 
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+    expect(mocks.signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it('con la cuenta al día navega con normalidad', () => {
+    mocks.legal = { status: 'al-dia' };
+    montar();
+    expect(screen.getByText('Sitio del cliente')).toBeTruthy();
+  });
+
+  it('no deja navegar mientras se comprueba el consentimiento', () => {
+    mocks.legal = { status: 'comprobando' };
+    montar();
+    expect(screen.queryByText('Sitio del cliente')).toBeNull();
+    expect(screen.getByText('Validando tu cuenta…')).toBeTruthy();
+  });
+
+  it('si la consulta al servidor falló no deja entrar y ofrece reintentar o cerrar sesión', async () => {
+    mocks.legal = { status: 'sin-comprobar' };
+    montar();
+
+    expect(screen.queryByText('Sitio del cliente')).toBeNull();
+    expect(screen.getByText('No pudimos comprobar tu cuenta')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(mocks.retryLegal).toHaveBeenCalledTimes(1);
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
     expect(mocks.signOut).toHaveBeenCalledTimes(1);
   });

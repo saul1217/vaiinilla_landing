@@ -24,7 +24,6 @@ import { ChildAccountPage, ParentModePage } from '../pages/parent-mode-page';
 import { WalletReloadPage } from '../pages/wallet-reload-page';
 import { SHOW_PARENT_MODE, SHOW_WALLET_RELOAD } from '../lib/features';
 import { useRouteMeta } from '../lib/use-route-meta';
-import { useAuth } from '../context/auth-context';
 import { ReconsentGate } from '../components/reconsent-gate';
 import {
   AlumnoQaCartPage,
@@ -49,9 +48,11 @@ export function AppRouter() {
 
 /** Con una versión legal nueva, la cuenta no navega hasta aceptarla; sin cuenta, todo sigue igual. */
 function LegalGate() {
-  const { reconsent } = useAuth();
-  if (reconsent) return <ReconsentGate />;
-  return <AppRoutes />;
+  return (
+    <ReconsentGate>
+      <AppRoutes />
+    </ReconsentGate>
+  );
 }
 
 export function AppRoutes({
