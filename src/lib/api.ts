@@ -27,7 +27,6 @@ import type {
   OperationalStatus,
   OrderDetail,
   PublicEstablishment,
-  Reconsentimiento,
   SessionAccess,
   StripePaymentSession,
   WalletData,
@@ -87,30 +86,6 @@ import { notifyUnauthorized, onUnauthorizedSession, type UnauthorizedListener } 
 export { notifyUnauthorized, onUnauthorizedSession, type UnauthorizedListener };
 
 /** Cliente HTTP único del backend: encabezados, Idempotency-Key, sobre `{ data, error }` y errores. */
-/**
- * Los accesos y si la cuenta tiene que aceptar otra vez los términos. Una versión legal nueva
- * también alcanza a quien ya tenía cuenta, así que `requerido` se decide en el servidor.
- * Sin el campo (servidor viejo) no se pide nada; el contrato lo exige, así que eso no pasa la revisión.
- */
-async function leerAccesos(
-  firebaseToken: string,
-): Promise<{ accesses: SessionAccess[]; reconsentimiento: Reconsentimiento }> {
-  const respuesta = await request<SessionAccess[]>('/sesiones/accesos', {
-    token: firebaseToken,
-    cache: 'no-store',
-  });
-  const meta = respuesta.meta as { reconsentimiento?: Reconsentimiento } | undefined;
-  const reconsentimiento = meta?.reconsentimiento;
-  return {
-    accesses: respuesta.data,
-    reconsentimiento: {
-      requerido: reconsentimiento?.requerido === true,
-      terminos_version: reconsentimiento?.terminos_version ?? '',
-      privacidad_version: reconsentimiento?.privacidad_version ?? '',
-    },
-  };
-}
-
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<ApiEnvelope<T>> {
   const { token, body, idempotent, idempotencyKey, notifyOnUnauthorized = true, ...requestOptions } = options;
   const headers = new Headers(options.headers);
@@ -362,15 +337,8 @@ export const api = {
   },
 
   async listAccesses(firebaseToken: string): Promise<SessionAccess[]> {
-    return (await leerAccesos(firebaseToken)).accesses;
+    return (await request<SessionAccess[]>('/sesiones/accesos', { token: firebaseToken })).data;
   },
-
-  /**
-   * Los accesos y si la cuenta tiene que aceptar otra vez los términos. Una versión legal nueva
-   * también alcanza a quien ya tenía cuenta, así que `requerido` se decide en el servidor.
-   * Sin el campo (servidor viejo) no se pide nada; el contrato lo exige, así que eso no pasa la revisión.
-   */
-  accessStatus: leerAccesos,
 
   async createClientContext(
     firebaseToken: string,
