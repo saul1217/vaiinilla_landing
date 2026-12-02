@@ -19,6 +19,28 @@
       "permanent": true
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "tv-dev.vaiinilla.app"
+        }
+      ],
+      "destination": "/tv",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "tv.vaiinilla.app"
+        }
+      ],
+      "destination": "/tv",
+      "permanent": false
+    },
+    {
       "source": "/privacidad",
       "destination": "https://app.vaiinilla.app/legal/privacidad/2026-10",
       "permanent": false
@@ -127,7 +149,7 @@
       "destination": "/soporte/index.html"
     },
     {
-      "source": "/((?!assets/|robots\\.txt$|sitemap\\.xml$|\\.well-known/|google[^/]*\\.html$).*)",
+      "source": "/((?!assets/|robots\\.txt$|sitemap\\.xml$|\\.well-known/|google[^/]*\\.html$|tv\\.webmanifest$|tv-icon\\.png$).*)",
       "destination": "/spa.html"
     }
   ]

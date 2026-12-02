@@ -16,6 +16,7 @@ import { NotFoundPage } from '../pages/not-found-page';
 import { OrderDetailPage } from '../pages/order-detail-page';
 import { OrdersPage } from '../pages/orders-page';
 import { SupportPage } from '../pages/support-page';
+import { TvPage } from '../pages/tv-page';
 import { TableJoinPage } from '../pages/table-join-page';
 import { TableWhoPage } from '../pages/table-who-page';
 import { WalletPage, WalletQrPage } from '../pages/wallet-page';
@@ -54,6 +55,7 @@ export function AppRoutes({
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/soporte" element={<SupportPage />} />
+        <Route path="/tv" element={<TvPage />} />
         <Route path="/pedir" element={<DiscoveryPage />} />
         <Route path="/e/:slug" element={<MenuPage />} />
         <Route path="/e/:slug/carrito" element={<CartRoute><CartPage /></CartRoute>} />

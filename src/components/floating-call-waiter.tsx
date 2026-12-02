@@ -25,7 +25,7 @@ import { LIVE_SAFETY_MS, useLiveSignal, type LiveStreamRef } from '../lib/live-e
 
 const POLL_MS = 5000;
 const COOLDOWN_S = 60;
-const HIDDEN_PATHS = [/^\/$/, /^\/soporte\/?$/, /^\/u\//, /^\/seguimiento\//];
+const HIDDEN_PATHS = [/^\/$/, /^\/soporte\/?$/, /^\/tv(?:\/|$)/, /^\/u\//, /^\/seguimiento\//];
 
 type View = 'closed' | 'reasons' | 'open' | 'unavailable';
 
