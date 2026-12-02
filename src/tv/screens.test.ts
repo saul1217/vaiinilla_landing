@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { enterFullscreen, fullscreenSupported, isFullscreen, type FullscreenDocument } from './fullscreen';
 import {
   boardLayout,
+  cardTone,
   countdownLabel,
   folioLabel,
   newCalls,
@@ -12,6 +13,7 @@ import {
   testCall,
   waitLabel,
   waitingLong,
+  WAITING_LONG_MIN,
   type TvOrder,
 } from './screens';
 
@@ -89,6 +91,20 @@ describe('tv screens domain', () => {
     expect(waitLabel('2026-12-01T10:05:00Z', now)).toBe('Hace 10 min');
     expect(waitingLong('2026-12-01T10:05:00Z', now)).toBe(true);
     expect(countdownLabel('2026-12-01T10:18:05Z', now)).toBe('3:05');
+  });
+
+  it('marca en ámbar a los 5 min de listo, ni un minuto antes', () => {
+    const now = Date.parse('2026-12-01T10:15:00Z');
+    const ago = (minutes: number) => new Date(now - minutes * 60_000).toISOString();
+
+    expect(WAITING_LONG_MIN).toBe(5);
+    expect(waitingLong(ago(4), now)).toBe(false);
+    expect(waitingLong(new Date(now - 4 * 60_000 - 59_000).toISOString(), now)).toBe(false);
+    expect(waitingLong(ago(5), now)).toBe(true);
+
+    expect(cardTone(order('a', 1, ago(4)), now, false)).toBe('normal');
+    expect(cardTone(order('a', 1, ago(5)), now, false)).toBe('espera');
+    expect(cardTone(order('a', 1, ago(5)), now, true)).toBe('nuevo');
   });
 });
 

@@ -58,7 +58,7 @@ export const PAIRING_URL = 'https://vaiinilla.app/tv/';
 export const HERO_LIMIT = 10;
 export const PAGE_SIZE = 12;
 /** A partir de aquí la tarjeta se marca en ámbar: lleva rato esperando. */
-export const WAITING_LONG_MIN = 10;
+export const WAITING_LONG_MIN = 5;
 export const CALL_MS = 6000;
 
 /** «047»: el folio del día con tres cifras, igual que en el ticket. */
