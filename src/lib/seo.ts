@@ -31,8 +31,8 @@ export const PUBLIC_PAGES: Readonly<Record<string, PageMeta>> = {
   },
 };
 
-/** Rutas de cuenta, tokens de seguimiento y mesas: nunca se indexan. */
-const PRIVATE_SECTIONS = ['/cuenta', '/acceso', '/seguimiento', '/u', '/__qa'];
+/** Rutas de cuenta, tokens de seguimiento, mesas y pantallas TV: nunca se indexan. */
+const PRIVATE_SECTIONS = ['/cuenta', '/acceso', '/seguimiento', '/u', '/__qa', '/tv'];
 const TABLE_TOKEN = /\/m\/[^/]+/;
 /** Huésped de hotel: código de estancia, cuenta, solicitudes y pedido al cuarto (checkout). */
 const HOTEL_GUEST = /^\/e\/[^/]+\/hotel(?:\/|$)/;
@@ -63,8 +63,12 @@ export interface RouteMeta extends PageMeta {
 
 export function metaForPath(pathname: string): RouteMeta {
   const path = normalizePath(pathname);
+  const page =
+    path === '/tv'
+      ? { title: 'Vaiinilla TV', description: 'Pantalla de pedidos listos de Vaiinilla.' }
+      : (PUBLIC_PAGES[path] ?? DEFAULT_META);
   return {
-    ...(PUBLIC_PAGES[path] ?? DEFAULT_META),
+    ...page,
     canonical: canonicalUrl(path),
     noindex: isPrivatePath(path),
   };
