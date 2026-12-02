@@ -214,6 +214,13 @@ export interface DeliveryInput {
   lng?: number;
 }
 
+/** Lo que el servidor dice del consentimiento de esta cuenta contra las versiones vigentes. */
+export interface Reconsentimiento {
+  requerido: boolean;
+  terminos_version: string;
+  privacidad_version: string;
+}
+
 export interface LegalVersions {
   terminos_version: string;
   terminos_url: string;

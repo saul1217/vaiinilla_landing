@@ -3564,6 +3564,29 @@
         },
         "type": "object"
       },
+      "Reconsentimiento": {
+        "description": "Estado del consentimiento legal de la identidad contra las versiones vigentes. Con `requerido: true` la app debe mostrar los términos antes de dejar usar la cuenta.",
+        "properties": {
+          "privacidad_version": {
+            "example": "2026-10",
+            "type": "string"
+          },
+          "requerido": {
+            "example": false,
+            "type": "boolean"
+          },
+          "terminos_version": {
+            "example": "2026-10",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requerido",
+          "terminos_version",
+          "privacidad_version"
+        ],
+        "type": "object"
+      },
       "SessionAccess": {
         "properties": {
           "cierre_operativo_disponible": {
@@ -22143,7 +22166,7 @@
     },
     "/api/v1/sesiones/accesos": {
       "get": {
-        "description": "Devuelve únicamente membresías activas de la identidad verificada. Incluye establecimientos activos y suspendidos; el cliente puede recordar una selección, pero debe solicitar un contexto nuevo y nunca fabricar el rol.\nQuien administra un negocio recibe aquí también las membresías de `cajero`, `mesero` y `cocina` de ese negocio (se crean o reactivan antes de listar), para cubrir a quien falte. Se quitan cuando se le quita la administración.\n",
+        "description": "Devuelve únicamente membresías activas de la identidad verificada. Incluye establecimientos activos y suspendidos; el cliente puede recordar una selección, pero debe solicitar un contexto nuevo y nunca fabricar el rol.\nQuien administra un negocio recibe aquí también las membresías de `cajero`, `mesero` y `cocina` de ese negocio (se crean o reactivan antes de listar), para cubrir a quien falte. Se quitan cuando se le quita la administración.\nEn `meta.reconsentimiento` dice si la identidad ya aceptó las versiones legales vigentes. `requerido: true` (no hay aceptación de esas versiones, aunque la cuenta exista desde antes) significa que la app debe pedir los términos y el aviso de privacidad antes de dejarla entrar; se registran con `POST /identidad/alta` y las versiones que trae este campo.\n",
         "responses": {
           "200": {
             "content": {
@@ -22161,7 +22184,22 @@
                       "nullable": true
                     },
                     "meta": {
-                      "$ref": "#/components/schemas/Meta"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Meta"
+                        },
+                        {
+                          "properties": {
+                            "reconsentimiento": {
+                              "$ref": "#/components/schemas/Reconsentimiento"
+                            }
+                          },
+                          "required": [
+                            "reconsentimiento"
+                          ],
+                          "type": "object"
+                        }
+                      ]
                     }
                   },
                   "type": "object"
@@ -22266,7 +22304,22 @@
                       "nullable": true
                     },
                     "meta": {
-                      "$ref": "#/components/schemas/Meta"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Meta"
+                        },
+                        {
+                          "properties": {
+                            "reconsentimiento": {
+                              "$ref": "#/components/schemas/Reconsentimiento"
+                            }
+                          },
+                          "required": [
+                            "reconsentimiento"
+                          ],
+                          "type": "object"
+                        }
+                      ]
                     }
                   },
                   "type": "object"
@@ -22345,7 +22398,22 @@
                       "nullable": true
                     },
                     "meta": {
-                      "$ref": "#/components/schemas/Meta"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Meta"
+                        },
+                        {
+                          "properties": {
+                            "reconsentimiento": {
+                              "$ref": "#/components/schemas/Reconsentimiento"
+                            }
+                          },
+                          "required": [
+                            "reconsentimiento"
+                          ],
+                          "type": "object"
+                        }
+                      ]
                     }
                   },
                   "type": "object"
