@@ -231,7 +231,7 @@ export function SignupSteps(props: SignupStepsProps) {
   );
 }
 
-function LegalToggle({
+export function LegalToggle({
   checked,
   onChange,
   label,

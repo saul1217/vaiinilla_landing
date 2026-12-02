@@ -496,3 +496,70 @@ describe('modo papás', () => {
     ]);
   });
 });
+
+describe('consentimiento legal de la cuenta', () => {
+  const acceso = {
+    membresia_id: '9c3334d4-1ed6-4cc2-a4a8-785a6afd03f3',
+    establecimiento: { id: establishment.id, nombre: 'Cafetería Centro', slug: 'cafeteria-centro' },
+    rol: 'cliente',
+    identificador_cliente: null,
+    estado_establecimiento: 'activo',
+    cierre_operativo_disponible: false,
+  };
+
+  it('dice que hay que aceptar otra vez cuando la cuenta solo tiene la versión anterior', async () => {
+    server.use(
+      http.get(`${baseUrl}/sesiones/accesos`, () =>
+        HttpResponse.json({
+          data: [acceso],
+          meta: {
+            page: null,
+            total_pages: null,
+            total_items: null,
+            cursor: null,
+            reconsentimiento: {
+              requerido: true,
+              terminos_version: '2026-10',
+              privacidad_version: '2026-10',
+            },
+          },
+          error: null,
+        }),
+      ),
+    );
+
+    await expect(api.accessStatus('firebase-token')).resolves.toEqual({
+      accesses: [acceso],
+      reconsentimiento: {
+        requerido: true,
+        terminos_version: '2026-10',
+        privacidad_version: '2026-10',
+      },
+    });
+  });
+
+  it('no pide nada cuando la cuenta ya aceptó la versión vigente', async () => {
+    server.use(
+      http.get(`${baseUrl}/sesiones/accesos`, () =>
+        HttpResponse.json({
+          data: [acceso],
+          meta: {
+            page: null,
+            total_pages: null,
+            total_items: null,
+            cursor: null,
+            reconsentimiento: {
+              requerido: false,
+              terminos_version: '2026-10',
+              privacidad_version: '2026-10',
+            },
+          },
+          error: null,
+        }),
+      ),
+    );
+
+    const { reconsentimiento } = await api.accessStatus('firebase-token');
+    expect(reconsentimiento.requerido).toBe(false);
+  });
+});
