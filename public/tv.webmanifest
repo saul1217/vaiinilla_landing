@@ -1,0 +1,12 @@
+{
+  "name": "Vaiinilla TV",
+  "short_name": "Vaiinilla TV",
+  "description": "Pantalla de pedidos listos de Vaiinilla",
+  "start_url": "/tv",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#1D1E1C",
+  "theme_color": "#1D1E1C",
+  "icons": [{ "src": "/tv-icon.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }]
+}
