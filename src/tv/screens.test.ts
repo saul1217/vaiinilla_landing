@@ -35,10 +35,19 @@ describe('tv screens domain', () => {
     expect(folioLabel(7)).toBe('007');
     expect(folioLabel(47)).toBe('047');
     expect(pairingCodeLabel('K7P4QX')).toBe('K7P · 4QX');
-    expect(pairingQrValue('K7P4QX')).toBe('https://vaiinilla.app/tv/K7P4QX');
-    expect(parsePairingCode('https://vaiinilla.app/tv/k7p-4qx')).toBe('K7P4QX');
     expect(parsePairingCode('K7P · 4QX')).toBe('K7P4QX');
     expect(parsePairingCode('invalid')).toBeNull();
+  });
+
+  it('arma la liga del QR con el origen del ambiente, sin respaldo fijo a producción', () => {
+    for (const origin of ['https://vaiinilla.app', 'https://sand-user.vaiinilla.app']) {
+      const url = pairingQrValue('K7P4QX', origin);
+      expect(url).toBe(`${origin}/tv/K7P4QX`);
+      expect(pairingQrValue('K7P4QX', `${origin}/`)).toBe(url);
+      expect(parsePairingCode(url)).toBe('K7P4QX');
+      expect(parsePairingCode(`${origin}/tv/k7p-4qx`)).toBe('K7P4QX');
+    }
+    expect(pairingQrValue('K7P4QX', 'http://127.0.0.1:4173')).toBe('http://127.0.0.1:4173/tv/K7P4QX');
   });
 
   it('calcula el reparto del tablero (vacío, hero y páginas)', () => {

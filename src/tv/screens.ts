@@ -53,7 +53,6 @@ export interface TvCall {
 
 export const PAIRING_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const PAIRING_RE = /^[A-HJ-NP-Z2-9]{6}$/;
-export const PAIRING_URL = 'https://vaiinilla.app/tv/';
 /** Más de esto en el tablero ya no cabe con el panel de «Recién listo»: se pasa a páginas. */
 export const HERO_LIMIT = 10;
 export const PAGE_SIZE = 12;
@@ -143,7 +142,11 @@ export function pairingCodeLabel(code: string): string {
   return code.length === 6 ? `${code.slice(0, 3)} · ${code.slice(3)}` : code;
 }
 
-export const pairingQrValue = (code: string) => `${PAIRING_URL}${code}`;
+/**
+ * La liga del QR en el mismo sitio que abrió la tele (`window.location.origin` en quien la llama): develop apunta a
+ * develop y producción a producción. Sin respaldo fijo a producción.
+ */
+export const pairingQrValue = (code: string, origin: string) => `${origin.replace(/\/$/, '')}/tv/${code}`;
 
 /** «3:58»: lo que le queda al código. */
 export function countdownLabel(expiresAt: string, now: number): string {
