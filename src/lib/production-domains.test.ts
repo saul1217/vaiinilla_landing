@@ -16,6 +16,8 @@ describe('dominios de producción', () => {
     expect(findProductionDomains('x="https://app.vaiinilla.app/acceso"')).toEqual(['app.vaiinilla.app']);
     expect(findProductionDomains('`https://vaiinilla.app/u/${id}`')).toEqual(['vaiinilla.app/u/']);
     expect(findProductionDomains('mailto:equipo@vaiinilla.app https://sand-user.vaiinilla.app/u/1')).toEqual([]);
+    expect(findProductionDomains("PAIRING_URL = 'https://vaiinilla.app/tv/'")).toEqual(['vaiinilla.app/tv/']);
+    expect(findProductionDomains('https://sand-user.vaiinilla.app/tv/K7P4QX https://tv-dev.vaiinilla.app/tv')).toEqual([]);
   });
 
   it('el código fuente no fija dominios de producción: salen de VITE_*', () => {
