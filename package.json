@@ -30,7 +30,9 @@
     "qrcode": "^1.5.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router-dom": "^7.12.0"
+    "react-router": "^7.18.7",
+    "react-router-dom": "^7.18.7",
+    "websocket-driver": "^0.8.3"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
