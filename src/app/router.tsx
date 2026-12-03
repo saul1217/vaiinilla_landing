@@ -17,6 +17,7 @@ import { OrderDetailPage } from '../pages/order-detail-page';
 import { OrdersPage } from '../pages/orders-page';
 import { SupportPage } from '../pages/support-page';
 import { TvPage } from '../pages/tv-page';
+import { TvLinkPage } from '../pages/tv-link-page';
 import { TableJoinPage } from '../pages/table-join-page';
 import { TableWhoPage } from '../pages/table-who-page';
 import { WalletPage, WalletQrPage } from '../pages/wallet-page';
@@ -56,6 +57,8 @@ export function AppRoutes({
         <Route path="/" element={<HomePage />} />
         <Route path="/soporte" element={<SupportPage />} />
         <Route path="/tv" element={<TvPage />} />
+        {/* La liga del QR de la tele: solo explica cómo vincularla en la app del gerente, nunca la vincula. */}
+        <Route path="/tv/:code" element={<TvLinkPage />} />
         <Route path="/pedir" element={<DiscoveryPage />} />
         <Route path="/e/:slug" element={<MenuPage />} />
         <Route path="/e/:slug/carrito" element={<CartRoute><CartPage /></CartRoute>} />
