@@ -1,4 +1,9 @@
-import { COURTS_SLUG, SCREENS, THEMES, VIEWPORTS, expect, gotoReady, signIn, soloTiendaDeCi, test } from './support';
+import { COURTS_SLUG, SCREENS, THEMES, VIEWPORTS, expect, gotoReady, imagenesFijas, signIn, soloTiendaDeCi, test } from './support';
+
+// Las capturas no dependen de dónde viven las fotos de develop.
+test.beforeEach(async ({ prepared: page }) => {
+  await imagenesFijas(page);
+});
 
 for (const theme of THEMES) {
   for (const vp of VIEWPORTS) {
@@ -9,7 +14,7 @@ for (const theme of THEMES) {
         test(screen.key, async ({ prepared: page, apiProblems }) => {
           if (screen.auth) await signIn(page);
           if (screen.key === 'pedir') await soloTiendaDeCi(page);
-          await gotoReady(page, screen.path, apiProblems, screen.ready);
+          await gotoReady(page, screen.path, apiProblems, screen.ready, { live: screen.live });
           await expect(page).toHaveScreenshot(`${screen.key}-${theme}-${vp.name}.png`, { fullPage: true });
         });
       }
