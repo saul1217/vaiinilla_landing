@@ -1,6 +1,8 @@
 name: qa-interfaz
 on:
-  deployment_status:
+  pull_request:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**']
   workflow_dispatch:
     inputs:
       base_url:
@@ -18,7 +20,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   ui:
-    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    # Los PR de forks no reciben secretos. Ya no corre en cada deploy de develop (deployment_status): solo en PRs a main o a mano.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     # Usa secretos de cuentas de CI: solo desde el Environment.
     environment: develop-e2e
@@ -38,7 +41,7 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event.deployment.sha || github.sha }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with: { node-version: 22 }
+        with: { node-version: 22, cache: npm }
       - run: npm ci
       # Usa la tienda ci-vaiinilla de develop, que ya debe existir: /dev/test-setup no la siembra.
       - name: Pruebas de interfaz
