@@ -73,10 +73,17 @@ export const test = base.extend<{ prepared: Page; apiProblems: ApiProblem[] }>({
 
 export { expect };
 
-export async function stabilize(page: Page) {
+// Pantallas con un canal de avisos abierto (lib/live-events.ts, SSE) nunca quedan en reposo de red.
+type ReadyOptions = { live?: boolean };
+
+// Respiro corto tras cargar una pantalla con canal de avisos: deja pintar lo que llegó con la última lectura.
+const LIVE_BREATH_MS = 500;
+
+export async function stabilize(page: Page, { live = false }: ReadyOptions = {}) {
   await page.addStyleTag({ content: STABLE_CSS });
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForLoadState('networkidle').catch(() => undefined);
+  // Con un canal de avisos abierto, networkidle espera hasta el timeout de la prueba: no se usa.
+  if (!live) await page.waitForLoadState('networkidle').catch(() => undefined);
 }
 
 // Falla por datos de develop (API caída, tienda sin sembrar) => bloqueada, no regresión.
@@ -89,10 +96,18 @@ export function skipIfBlocked(apiProblems: ApiProblem[], extra?: string) {
   }
 }
 
-export async function gotoReady(page: Page, path: string, apiProblems: ApiProblem[], readyLocator?: string) {
+export async function gotoReady(
+  page: Page,
+  path: string,
+  apiProblems: ApiProblem[],
+  readyLocator?: string,
+  options: ReadyOptions = {},
+) {
+  const { live = false } = options;
   const response = await page.goto(path);
   skipIfBlocked(apiProblems, response && response.status() >= 500 ? `HTTP ${response.status()} en ${path}` : undefined);
-  await page.waitForLoadState('networkidle').catch(() => undefined);
+  // Las pantallas con canal de avisos abierto (mis-pedidos) esperan su contenido, no el reposo de red.
+  if (!live) await page.waitForLoadState('networkidle').catch(() => undefined);
   if (readyLocator) {
     const ready = await page
       .locator(readyLocator)
@@ -102,8 +117,34 @@ export async function gotoReady(page: Page, path: string, apiProblems: ApiProble
       .catch(() => false);
     skipIfBlocked(apiProblems, ready ? undefined : `no apareció ${readyLocator} en ${path} (datos sembrados ausentes)`);
   }
+  if (live) {
+    // Sin networkidle no hay señal de que terminó de leer: se espera a que se vaya el esqueleto de carga.
+    await page.locator('.alumno-skeleton').first().waitFor({ state: 'hidden', timeout: 15_000 }).catch(() => undefined);
+    await page.waitForTimeout(LIVE_BREATH_MS);
+  }
   skipIfBlocked(apiProblems);
-  await stabilize(page);
+  await stabilize(page, options);
+}
+
+/**
+ * Las fotos del negocio y de los productos de develop viven en un almacenamiento externo que cambia o
+ * desaparece (la portada y la foto de «CI Tacos de prueba» dejaron de cargar y las capturas guardarían
+ * una imagen rota). Se sirve una imagen fija para todo lo que no sea del mismo origen que la app;
+ * lo propio (/vaini, /brand, íconos) sigue real.
+ */
+export async function imagenesFijas(page: Page) {
+  const baseURL = test.info().project.use.baseURL;
+  if (!baseURL) return;
+  const appOrigin = new URL(baseURL).origin;
+  await page.route('**/*', async (route) => {
+    const request = route.request();
+    if (request.resourceType() !== 'image' || new URL(request.url()).origin === appOrigin) return route.fallback();
+    await route.fulfill({
+      status: 200,
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16" fill="#9aa08f"/></svg>',
+    });
+  });
 }
 
 /**
@@ -152,8 +193,9 @@ export async function signIn(page: Page) {
 }
 
 export const SCREENS = [
-  { key: 'pedir', path: '/pedir', ready: '.alumno-discovery', auth: false },
-  { key: 'menu-tienda', path: `/e/${SHOP_SLUG}`, ready: '.alumno-product', auth: false },
-  { key: 'canchas', path: `/e/${COURTS_SLUG}/canchas`, ready: '.alumno-res', auth: false },
-  { key: 'mis-pedidos', path: '/cuenta/pedidos', ready: 'h1, h2', auth: true },
+  { key: 'pedir', path: '/pedir', ready: '.alumno-discovery', auth: false, live: false },
+  { key: 'menu-tienda', path: `/e/${SHOP_SLUG}`, ready: '.alumno-product', auth: false, live: false },
+  { key: 'canchas', path: `/e/${COURTS_SLUG}/canchas`, ready: '.alumno-res', auth: false, live: false },
+  // live: la mesa compartida abre un canal de avisos (SSE) que nunca cierra, así que no hay reposo de red.
+  { key: 'mis-pedidos', path: '/cuenta/pedidos', ready: 'h1', auth: true, live: true },
 ] as const;
