@@ -8699,3 +8699,13 @@ a.order-help__case:focus-visible { outline: 2px solid var(--text); outline-offse
     bottom: 24px;
   }
 }
+
+/* Mis pedidos sin pedidos, en móvil: el vaini se achica con el alto de la pantalla para que el
+   texto quede arriba de «Mi código» (fijo a 92px del fondo, 48px de alto) sin hacer scroll.
+   Con 844px de alto mide 144px y con 740px, 72px. Escritorio y la lista con pedidos no cambian. */
+@media (max-width: 899.98px) {
+  .alumno-empty.alumno-empty--orders img {
+    width: clamp(72px, calc(100dvh - 700px), 150px);
+    margin-bottom: 12px;
+  }
+}
