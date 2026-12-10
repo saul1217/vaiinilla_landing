@@ -1,11 +1,4 @@
 {
-  "git": {
-    "deploymentEnabled": {
-      "**": false,
-      "main": true,
-      "develop": true
-    }
-  },
   "redirects": [
     {
       "source": "/(.*)",
@@ -152,5 +145,8 @@
       "source": "/((?!assets/|robots\\.txt$|sitemap\\.xml$|\\.well-known/|google[^/]*\\.html$|tv\\.webmanifest$|tv-icon\\.png$).*)",
       "destination": "/spa.html"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": false
+  }
 }
