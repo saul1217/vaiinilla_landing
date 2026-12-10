@@ -119,7 +119,12 @@ export async function gotoReady(
   }
   if (live) {
     // Sin networkidle no hay señal de que terminó de leer: se espera a que se vaya el esqueleto de carga.
-    await page.locator('.alumno-skeleton').first().waitFor({ state: 'hidden', timeout: 15_000 }).catch(() => undefined);
+    // Pueden ser varios (mesa compartida y pedidos): se esperan todos.
+    const loaded = await expect(page.locator('.alumno-skeleton'))
+      .toHaveCount(0, { timeout: 15_000 })
+      .then(() => true)
+      .catch(() => false);
+    skipIfBlocked(apiProblems, loaded ? undefined : `el esqueleto de carga no se fue en ${path} (la API de develop no respondió a tiempo)`);
     await page.waitForTimeout(LIVE_BREATH_MS);
   }
   skipIfBlocked(apiProblems);
