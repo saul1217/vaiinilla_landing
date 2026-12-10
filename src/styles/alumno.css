@@ -106,6 +106,16 @@ body[data-shell='alumno'] {
   padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px));
 }
 
+/* «Mi código» flota fijo sobre la barra (92px + 48px de alto): deja ese espacio y 16px de aire
+   para que ningún texto ni botón del final de la página quede debajo. Solo donde el botón sale
+   (hasta 899px; arriba va abajo a la derecha sin tapar la página). Las reglas con más espacio
+   (pedido abierto, detalle) vienen después y siguen mandando. */
+@media (max-width: 899.98px) {
+  .alumno--nav:has(.alumno-mycode-fab) {
+    padding-bottom: calc(156px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 .alumno-main {
   min-height: 100dvh;
   padding: 12px 20px 28px;
