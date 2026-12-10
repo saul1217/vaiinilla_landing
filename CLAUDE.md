@@ -50,3 +50,7 @@ This repository is listed under GitNexus **group(s): vaiinilla** (see `~/.gitnex
 | Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus-cli/SKILL.md` |
 
 <!-- gitnexus:end -->
+
+## Limpieza de ramas
+
+Sigue la sección «Limpieza de ramas (obligatorio para agentes de IA)» de [AGENTS.md](AGENTS.md): borra tu rama cuando tus cambios ya estén incorporados en develop.
