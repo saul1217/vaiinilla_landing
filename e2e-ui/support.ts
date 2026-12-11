@@ -79,8 +79,31 @@ type ReadyOptions = { live?: boolean };
 // Respiro corto tras cargar una pantalla con canal de avisos: deja pintar lo que llegó con la última lectura.
 const LIVE_BREATH_MS = 500;
 
+// Sin networkidle, `document.fonts.ready` puede resolverse antes de que la fuente empiece a bajar y la
+// captura sale con la de respaldo. Se pide cada combinación familia/peso/estilo que usa el texto visible,
+// con ese mismo texto (las fuentes de Google se parten por rango de caracteres), y se espera a que baje.
+async function cargarFuentesUsadas(page: Page) {
+  await page.evaluate(async () => {
+    const usos = new Map<string, string>();
+    for (const el of Array.from(document.body.querySelectorAll<HTMLElement>('*'))) {
+      const texto = Array.from(el.childNodes)
+        .filter((n) => n.nodeType === Node.TEXT_NODE)
+        .map((n) => n.textContent ?? '')
+        .join('')
+        .trim();
+      if (!texto) continue;
+      const st = getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden') continue;
+      const clave = `${st.fontStyle} ${st.fontWeight} 16px ${st.fontFamily}`;
+      usos.set(clave, (usos.get(clave) ?? '') + texto);
+    }
+    await Promise.all(Array.from(usos, ([fuente, texto]) => document.fonts.load(fuente, texto)));
+  });
+}
+
 export async function stabilize(page: Page, { live = false }: ReadyOptions = {}) {
   await page.addStyleTag({ content: STABLE_CSS });
+  if (live) await cargarFuentesUsadas(page);
   await page.evaluate(() => document.fonts.ready);
   // Con un canal de avisos abierto, networkidle espera hasta el timeout de la prueba: no se usa.
   if (!live) await page.waitForLoadState('networkidle').catch(() => undefined);
