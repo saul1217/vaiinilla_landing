@@ -106,6 +106,16 @@ body[data-shell='alumno'] {
   padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px));
 }
 
+/* «Mi código» flota fijo sobre la barra (92px + 48px de alto): deja ese espacio y 16px de aire
+   para que ningún texto ni botón del final de la página quede debajo. Solo donde el botón sale
+   (hasta 899px; arriba va abajo a la derecha sin tapar la página). Las reglas con más espacio
+   (pedido abierto, detalle) vienen después y siguen mandando. */
+@media (max-width: 899.98px) {
+  .alumno--nav:has(.alumno-mycode-fab) {
+    padding-bottom: calc(156px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 .alumno-main {
   min-height: 100dvh;
   padding: 12px 20px 28px;
@@ -8687,5 +8697,23 @@ a.order-help__case:focus-visible { outline: 2px solid var(--text); outline-offse
 @media (min-width: 900px) {
   .alumno-mycode-fab {
     bottom: 24px;
+  }
+}
+
+/* Mis pedidos sin pedidos, en móvil: vaini de tamaño fijo y menos hueco bajo «• EN CURSO» para que
+   el texto quede arriba de «Mi código» (fijo a 92px del fondo, 48px de alto) sin hacer scroll.
+   Escritorio y la lista con pedidos no cambian. */
+@media (max-width: 899.98px) {
+  .alumno-main:has(.alumno-empty--orders) .alumno-orders-label {
+    margin-bottom: 0;
+  }
+
+  .alumno-empty.alumno-empty--orders {
+    padding-top: 0;
+  }
+
+  .alumno-empty.alumno-empty--orders img {
+    width: 104px;
+    margin-bottom: 12px;
   }
 }
