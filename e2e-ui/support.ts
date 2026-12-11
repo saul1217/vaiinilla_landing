@@ -97,7 +97,8 @@ async function cargarFuentesUsadas(page: Page) {
       const clave = `${st.fontStyle} ${st.fontWeight} 16px ${st.fontFamily}`;
       usos.set(clave, (usos.get(clave) ?? '') + texto);
     }
-    await Promise.all(Array.from(usos, ([fuente, texto]) => document.fonts.load(fuente, texto)));
+    // Una cara que falla (red, 404) rechaza `load`: no debe tumbar la prueba, el diagnóstico la deja anotada.
+    await Promise.allSettled(Array.from(usos, ([fuente, texto]) => document.fonts.load(fuente, texto)));
   });
 }
 
@@ -119,6 +120,36 @@ export function skipIfBlocked(apiProblems: ApiProblem[], extra?: string) {
   }
 }
 
+// Diagnóstico de fuentes en pantallas live: deja en la anotación `fuentes` (y en el log) qué pidió la
+// página a Google Fonts y cómo quedó cada tipografía, para saber si la de respaldo sale por un error
+// de red, una cancelación o por el `font-display`. No cambia el comportamiento de la prueba.
+function vigilarFuentes(page: Page) {
+  const peticiones: string[] = [];
+  const fuente = (url: string) => /fonts\.(googleapis|gstatic)\.com|\.(woff2?|ttf|otf)(\?|$)/.test(url);
+  page.on('requestfinished', async (r) => {
+    if (!fuente(r.url())) return;
+    const res = await r.response().catch(() => null);
+    peticiones.push(`${res?.status() ?? '?'}${res?.fromServiceWorker() ? ' sw' : ''} ${r.url().slice(0, 90)}`);
+  });
+  page.on('requestfailed', (r) => {
+    if (fuente(r.url())) peticiones.push(`FALLA ${r.failure()?.errorText ?? '?'} ${r.url().slice(0, 90)}`);
+  });
+  return async () => {
+    const estado = await page.evaluate(() => ({
+      caras: (() => { const todas: FontFace[] = []; document.fonts.forEach((f) => todas.push(f)); return todas; })().map((f) => `${f.family} ${f.weight} ${f.style} ${f.unicodeRange.slice(0, 18)}=${f.status}`),
+      h1: (() => {
+        const el = document.querySelector('h1');
+        if (!el) return 'sin h1';
+        const st = getComputedStyle(el);
+        return `${st.fontFamily} | peso ${st.fontWeight} | Roboto cargada=${document.fonts.check(`${st.fontWeight} 16px Roboto`, el.textContent ?? '')}`;
+      })(),
+    }));
+    const texto = [`peticiones: ${peticiones.join(' ; ') || 'ninguna'}`, `h1: ${estado.h1}`, `caras: ${estado.caras.join(' ; ')}`].join('\n');
+    test.info().annotations.push({ type: 'fuentes', description: texto });
+    console.log(`[fuentes] ${test.info().title}\n${texto}`);
+  };
+}
+
 export async function gotoReady(
   page: Page,
   path: string,
@@ -127,6 +158,7 @@ export async function gotoReady(
   options: ReadyOptions = {},
 ) {
   const { live = false } = options;
+  const informarFuentes = live ? vigilarFuentes(page) : null;
   const response = await page.goto(path);
   skipIfBlocked(apiProblems, response && response.status() >= 500 ? `HTTP ${response.status()} en ${path}` : undefined);
   // Las pantallas con canal de avisos abierto (mis-pedidos) esperan su contenido, no el reposo de red.
@@ -152,6 +184,7 @@ export async function gotoReady(
   }
   skipIfBlocked(apiProblems);
   await stabilize(page, options);
+  await informarFuentes?.();
 }
 
 /**
