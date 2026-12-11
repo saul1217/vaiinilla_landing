@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test as base, expect, type Page } from '@playwright/test';
+import { fuentesLocales } from './fuentes';
 
 function loadEnv(): Record<string, string> {
   try {
@@ -57,6 +58,7 @@ export const test = base.extend<{ prepared: Page; apiProblems: ApiProblem[] }>({
     await provide([]);
   },
   prepared: async ({ page, apiProblems }, provide) => {
+    await fuentesLocales(page);
     await page.clock.install({ time: FROZEN_NOW });
     await page.clock.setFixedTime(FROZEN_NOW);
     page.on('response', (response) => {
@@ -102,10 +104,25 @@ async function cargarFuentesUsadas(page: Page) {
   });
 }
 
+// La captura no se toma con la fuente de respaldo: si una cara falló o las de la app no están, la prueba falla.
+async function exigirFuentes(page: Page) {
+  const problema = await page.evaluate(() => {
+    const caras: FontFace[] = [];
+    document.fonts.forEach((f) => caras.push(f));
+    const malas = caras.filter((f) => f.status === 'error').map((f) => `${f.family} ${f.weight} ${f.style}`);
+    if (malas.length) return `caras con error: ${malas.join(', ')}`;
+    if (!caras.some((f) => f.family.replace(/['"]/g, '') === 'Roboto')) return 'no hay ninguna cara de Roboto registrada (la hoja de fuentes no llegó)';
+    if (!caras.some((f) => f.family.replace(/['"]/g, '') === 'Poppins')) return 'no hay ninguna cara de Poppins registrada (la hoja de fuentes no llegó)';
+    return '';
+  });
+  if (problema) throw new Error(`Fuentes no disponibles, no se captura con la de respaldo: ${problema}`);
+}
+
 export async function stabilize(page: Page, { live = false }: ReadyOptions = {}) {
   await page.addStyleTag({ content: STABLE_CSS });
-  if (live) await cargarFuentesUsadas(page);
+  await cargarFuentesUsadas(page);
   await page.evaluate(() => document.fonts.ready);
+  await exigirFuentes(page);
   // Con un canal de avisos abierto, networkidle espera hasta el timeout de la prueba: no se usa.
   if (!live) await page.waitForLoadState('networkidle').catch(() => undefined);
 }
@@ -141,7 +158,7 @@ function vigilarFuentes(page: Page) {
         const el = document.querySelector('h1');
         if (!el) return 'sin h1';
         const st = getComputedStyle(el);
-        return `${st.fontFamily} | peso ${st.fontWeight} | Roboto cargada=${document.fonts.check(`${st.fontWeight} 16px Roboto`, el.textContent ?? '')}`;
+        return `${st.fontFamily} | peso ${st.fontWeight} | Roboto ${st.fontWeight} cargada=${document.fonts.check(`${st.fontWeight} 16px Roboto`, el.textContent ?? '')}`;
       })(),
     }));
     const texto = [`peticiones: ${peticiones.join(' ; ') || 'ninguna'}`, `h1: ${estado.h1}`, `caras: ${estado.caras.join(' ; ')}`].join('\n');

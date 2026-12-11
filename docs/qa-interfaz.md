@@ -18,6 +18,10 @@ Capturas comparadas, axe, pruebas de teclado y Lighthouse CI para `/pedir`, men�
 - En las capturas, toda imagen de otro origen (fotos de negocios y productos de develop) se sirve como una imagen fija (`imagenesFijas`), para que no dependa de dónde viva el almacenamiento. Lo propio (`/vaini`, `/brand`) sigue real.
 - En `/pedir` solo se deja la tienda de CI en la respuesta de la API, para que un negocio nuevo no cambie la captura.
 
+## Fuentes
+
+Las pruebas no usan Google Fonts: desde CI la hoja de `fonts.googleapis.com` falla a veces (`net::ERR_FAILED`) y la página se pinta con la fuente de respaldo. `e2e-ui/fuentes.ts` intercepta `fonts.googleapis.com` y `fonts.gstatic.com` en todas las pantallas y sirve las mismas familias y pesos que `index.html` (Poppins y Roboto, subconjunto latino) desde `@fontsource` (devDependency con versión fija). La app sigue pidiendo Google Fonts. `playwright.ui.config.ts` bloquea el service worker de la PWA (`serviceWorkers: 'block'`), que pedía las fuentes por su cuenta y no pasaba por `page.route`. Si una cara falla o falta, `stabilize` lanza «Fuentes no disponibles» en vez de capturar con la de respaldo. Al cambiar las familias o pesos de `index.html`, actualiza la lista de `fuentes.ts`; al subir la versión de `@fontsource`, regenera las capturas.
+
 ## Corridas bloqueadas (datos de develop)
 
 Si la API responde 5xx, falla la red hacia `/api/v1/` o no aparece el contenido sembrado, la prueba se **omite** con anotación `bloqueada` (`BLOQUEADA por datos/API de develop`). No cuenta como regresión y, al omitirse antes de comparar, no escribe ni modifica capturas. Las referencias no se actualizan en una corrida bloqueada.
