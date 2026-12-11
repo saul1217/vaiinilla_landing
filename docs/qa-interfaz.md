@@ -14,9 +14,13 @@ Capturas comparadas, axe, pruebas de teclado y Lighthouse CI para `/pedir`, men�
 - Animaciones y transiciones desactivadas; horas, contadores y folios ocultos (`VOLATILE_SELECTORS` en `e2e-ui/support.ts`; para ocultar otro elemento basta `data-volatile`).
 - Cada captura espera a que terminen las fuentes, la red y a que aparezca el contenido sembrado.
 - Tamaños 390x844 y 1280x800, tema claro y oscuro.
-- `mis-pedidos` (`live: true` en `SCREENS`) no espera `networkidle`: la mesa compartida mantiene abierto un canal de avisos (SSE, `lib/live-events.ts`) y la red nunca queda en reposo. Espera su contenido, que se vaya el esqueleto de carga y un respiro de 500 ms. Toda pantalla nueva que escuche avisos va con `live: true`.
+- `mis-pedidos` (`live: true` en `SCREENS`) no espera `networkidle`: la mesa compartida mantiene abierto un canal de avisos (SSE, `lib/live-events.ts`) y la red nunca queda en reposo. Espera su contenido, que se vaya el esqueleto de carga y un respiro de 500 ms. Toda pantalla nueva que escuche avisos va con `live: true`. Como `document.fonts.ready` puede resolverse antes de que baje la fuente, `stabilize` con `live` pide primero cada combinación familia/peso/estilo del texto visible con `document.fonts.load`.
 - En las capturas, toda imagen de otro origen (fotos de negocios y productos de develop) se sirve como una imagen fija (`imagenesFijas`), para que no dependa de dónde viva el almacenamiento. Lo propio (`/vaini`, `/brand`) sigue real.
 - En `/pedir` solo se deja la tienda de CI en la respuesta de la API, para que un negocio nuevo no cambie la captura.
+
+## Fuentes
+
+Las pruebas no usan Google Fonts: desde CI la hoja de `fonts.googleapis.com` falla a veces (`net::ERR_FAILED`) y la página se pinta con la fuente de respaldo. `e2e-ui/fuentes.ts` intercepta `fonts.googleapis.com` y `fonts.gstatic.com` en todas las pantallas y sirve las mismas familias y pesos que `index.html` (Poppins y Roboto, subconjunto latino) desde `@fontsource` (devDependency con versión fija). La app sigue pidiendo Google Fonts. `playwright.ui.config.ts` bloquea el service worker de la PWA (`serviceWorkers: 'block'`), que pedía las fuentes por su cuenta y no pasaba por `page.route`. Si una cara falla o falta, `stabilize` lanza «Fuentes no disponibles» en vez de capturar con la de respaldo. Al cambiar las familias o pesos de `index.html`, actualiza la lista de `fuentes.ts`; al subir la versión de `@fontsource`, regenera las capturas.
 
 ## Corridas bloqueadas (datos de develop)
 
