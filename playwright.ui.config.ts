@@ -18,7 +18,9 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   snapshotPathTemplate: '{testDir}/__screenshots__/{testFilePath}/{arg}{ext}',
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled', caret: 'hide' } },
-  use: { baseURL, locale: 'es-MX', timezoneId: 'America/Mexico_City', trace: 'off' },
+  // serviceWorkers 'block': la app registra un service worker (PWA) que pide Google Fonts por su cuenta y
+  // `page.route` no ve esas peticiones; así las fuentes de e2e-ui/fuentes.ts son las únicas que se usan.
+  use: { baseURL, locale: 'es-MX', timezoneId: 'America/Mexico_City', trace: 'off', serviceWorkers: 'block' },
   webServer: external
     ? undefined
     : { command: 'node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4173', url: baseURL, reuseExistingServer: !process.env.CI },

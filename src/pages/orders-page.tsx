@@ -278,7 +278,7 @@ export function OrdersPage() {
           <LoadingSkeleton shape="orders" label="Cargando pedidos…" />
         ) : null}
         {orders.length === 0 && !error && !loading ? (
-          <div className="alumno-empty">
+          <div className="alumno-empty alumno-empty--orders">
             <img src="/vaini/cutout-frente-512.webp" alt="" />
             <p>Aún no has hecho pedidos.</p>
           </div>

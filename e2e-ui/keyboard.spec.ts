@@ -16,14 +16,14 @@ test('Escape cierra la hoja de producto y devuelve el foco', async ({ prepared: 
 for (const screen of SCREENS) {
   test(`${screen.key}: sin desbordamiento horizontal a 390 px`, async ({ prepared: page, apiProblems }) => {
     if (screen.auth) await signIn(page);
-    await gotoReady(page, screen.path, apiProblems, screen.ready);
+    await gotoReady(page, screen.path, apiProblems, screen.ready, { live: screen.live });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
   test(`${screen.key}: objetivos táctiles de al menos 44 px`, async ({ prepared: page, apiProblems }) => {
     if (screen.auth) await signIn(page);
-    await gotoReady(page, screen.path, apiProblems, screen.ready);
+    await gotoReady(page, screen.path, apiProblems, screen.ready, { live: screen.live });
     const small = await page.evaluate(() =>
       Array.from(document.querySelectorAll<HTMLElement>('button, a[href], [role="button"], select'))
         .filter((el) => {

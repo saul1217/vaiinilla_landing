@@ -3,7 +3,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const FORBIDDEN = [/app\.vaiinilla\.app/g, /(?<![\w.-])vaiinilla\.app\/u\//g];
+// Panel, QR de la cartera (/u/) y QR para vincular la tele (/tv/, QA-E2E-TV-URL-01).
+const FORBIDDEN = [/app\.vaiinilla\.app/g, /(?<![\w.-])vaiinilla\.app\/(?:u|tv)\//g];
 const SCANNED = /\.(js|css|html|webmanifest|json)$/;
 
 export function findProductionDomains(text) {

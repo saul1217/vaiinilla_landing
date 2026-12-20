@@ -87,7 +87,7 @@ export function TvPairScreen({
                 {request ? (
                   <TvQrCode
                     key={request.code}
-                    value={pairingQrValue(request.code)}
+                    value={pairingQrValue(request.code, window.location.origin)}
                     label="Código para vincular la pantalla"
                   />
                 ) : (

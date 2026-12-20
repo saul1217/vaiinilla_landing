@@ -17,7 +17,7 @@ for (const theme of THEMES) {
     for (const screen of SCREENS) {
       test(screen.key, async ({ prepared: page, apiProblems }) => {
         if (screen.auth) await signIn(page);
-        await gotoReady(page, screen.path, apiProblems, screen.ready);
+        await gotoReady(page, screen.path, apiProblems, screen.ready, { live: screen.live });
         let builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
         const ruleIds = exceptions.filter((e) => !e.selector).map((e) => e.rule);
         if (ruleIds.length) builder = builder.disableRules(ruleIds);

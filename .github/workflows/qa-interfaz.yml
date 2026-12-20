@@ -1,12 +1,14 @@
 name: qa-interfaz
 on:
-  deployment_status:
+  pull_request:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**']
   workflow_dispatch:
     inputs:
       base_url:
-        description: 'URL a probar (por defecto, el alias de develop de landing en Vercel)'
+        description: 'URL a probar (por defecto, el dominio de develop de landing: sand-user, el único de landing que la apiKey de Firebase de develop autoriza por referrer)'
         type: string
-        default: 'https://vaiinilla-landing-git-develop-saul1217s-projects.vercel.app'
+        default: 'https://sand-user.vaiinilla.app'
       update_snapshots:
         description: 'Regenerar referencias (solo si la corrida anterior NO fue bloqueada por datos)'
         type: boolean
@@ -18,7 +20,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   ui:
-    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    # Los PR de forks no reciben secretos. Ya no corre en cada deploy de develop (deployment_status): solo en PRs a main o a mano.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     # Usa secretos de cuentas de CI: solo desde el Environment.
     environment: develop-e2e
@@ -29,7 +32,7 @@ jobs:
     container: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27 # misma versión que @playwright/test
     env:
       PLAYWRIGHT_CONTAINER: '1'
-      E2E_BASE_URL: ${{ github.event.deployment_status.environment_url || inputs.base_url || 'https://vaiinilla-landing-git-develop-saul1217s-projects.vercel.app' }}
+      E2E_BASE_URL: ${{ github.event.deployment_status.environment_url || inputs.base_url || 'https://sand-user.vaiinilla.app' }}
       E2E_CLIENTE_EMAIL: ${{ secrets.E2E_CLIENTE_EMAIL }}
       E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
     steps:
@@ -38,7 +41,7 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event.deployment.sha || github.sha }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with: { node-version: 22 }
+        with: { node-version: 22, cache: npm }
       - run: npm ci
       # Usa la tienda ci-vaiinilla de develop, que ya debe existir: /dev/test-setup no la siembra.
       - name: Pruebas de interfaz

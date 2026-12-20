@@ -59,6 +59,9 @@
 .order-steps { display: grid; gap: 8px; margin: 22px 0; }
 .order-steps li { display: flex; gap: 10px; align-items: center; color: var(--muted); font-weight: 700; }
 .order-steps li.is-done { color: var(--ink); }
+.tv-link-code { max-width: 360px; margin-bottom: 22px; }
+.tv-link-code strong { display: block; font-size: 2rem; letter-spacing: .12em; margin-top: 4px; }
+.tv-link-steps { display: grid; gap: 10px; margin: 0 0 22px; padding-left: 1.4em; list-style: decimal; font-weight: 700; }
 .wallet-qr { width: min(260px, 80vw); height: auto; background: var(--white); padding: 12px; border-radius: 16px; margin: 18px 0; }
 .muted { color: var(--muted); }
 
