@@ -38,7 +38,7 @@ import {
 import { createIdempotencyKey } from '../lib/idempotency';
 import { lastPlaceSlug } from '../lib/last-place';
 import { formatAmount } from '../lib/money';
-import { STRIPE_RETURN_PARAMS } from './wallet-reload-page';
+import { STRIPE_RETURN_PARAMS } from '../lib/stripe-return-params';
 import { ORDER_STATUS_LABEL } from '../lib/order-labels';
 import type { OrderDetail, WalletData } from '../types/api';
 
