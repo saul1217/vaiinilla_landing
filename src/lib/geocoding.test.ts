@@ -30,7 +30,7 @@ describe('Nominatim', () => {
 
   it('busca en México y devuelve el primer punto', async () => {
     const fetcher = vi.fn(() => jsonResponse([{ lat: '28.63', lon: '-106.08' }]));
-    await expect(searchAddress('Aldama 1408 Chihuahua', fetcher as unknown as typeof fetch)).resolves.toEqual({ lat: 28.63, lng: -106.08 });
+    await expect(searchAddress('Aldama 1408 Chihuahua', fetcher)).resolves.toEqual({ lat: 28.63, lng: -106.08 });
     const url = String((fetcher.mock.calls[0] as unknown[])[0]);
     expect(url).toContain('nominatim.openstreetmap.org/search');
     expect(url).toContain('countrycodes=mx');
@@ -38,7 +38,7 @@ describe('Nominatim', () => {
 
   it('un enlace con coordenadas no consulta a nadie', async () => {
     const fetcher = vi.fn();
-    await expect(searchAddress('28.63, -106.08', fetcher as unknown as typeof fetch)).resolves.toEqual({ lat: 28.63, lng: -106.08 });
+    await expect(searchAddress('28.63, -106.08', fetcher)).resolves.toEqual({ lat: 28.63, lng: -106.08 });
     expect(fetcher).not.toHaveBeenCalled();
   });
 
