@@ -47,6 +47,33 @@
       "source": "/legal",
       "destination": "https://app.vaiinilla.app/legal",
       "permanent": false
+    },
+    {
+      "source": "/registro",
+      "destination": "/cuenta",
+      "permanent": false
+    },
+    {
+      "source": "/eliminar-cuenta",
+      "has": [
+        {
+          "type": "host",
+          "value": "vaiinilla.app"
+        }
+      ],
+      "destination": "https://app.vaiinilla.app/eliminar-cuenta",
+      "permanent": false
+    },
+    {
+      "source": "/eliminar-cuenta",
+      "has": [
+        {
+          "type": "host",
+          "value": "sand-user.vaiinilla.app"
+        }
+      ],
+      "destination": "https://dev.vaiinilla.app/eliminar-cuenta",
+      "permanent": false
     }
   ],
   "headers": [
@@ -142,7 +169,27 @@
       "destination": "/soporte/index.html"
     },
     {
-      "source": "/((?!assets/|robots\\.txt$|sitemap\\.xml$|\\.well-known/|google[^/]*\\.html$|tv\\.webmanifest$|tv-icon\\.png$).*)",
+      "source": "/(e/[^/]+(?:/(?:carrito|canchas|asistente|hotel(?:/[^/]+)?|m/[^/]+(?:/quien)?))?/?)",
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/([^/]+/m/[^/]+(?:/quien)?/?)",
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/((?:cuenta|acceso)(?:/.*)?)",
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/((?:seguimiento|u)/[^/]+/?)",
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/(tv(?:/[^/]+)?/?)",
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/(cafeterias/?)",
       "destination": "/spa.html"
     }
   ],

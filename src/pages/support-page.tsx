@@ -48,8 +48,8 @@ export function SupportPage() {
                 guía en{' '}
                 <a href={`${STAFF_APP_URL}/eliminar-cuenta`}>{STAFF_APP_URL.replace(/^https?:\/\//, '')}/eliminar-cuenta</a>.
                 Los documentos legales vigentes están en{' '}
-                <a href={`${STAFF_APP_URL}/legal/terminos/2026-07`}>Términos</a> y{' '}
-                <a href={`${STAFF_APP_URL}/legal/privacidad/2026-07`}>Privacidad</a>.
+                <a href={`${STAFF_APP_URL}/legal`}>Términos</a> y{' '}
+                <a href={`${STAFF_APP_URL}/legal`}>Privacidad</a>.
               </p>
             </article>
           </div>
