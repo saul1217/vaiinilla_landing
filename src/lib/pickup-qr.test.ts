@@ -3,7 +3,10 @@ import {
   isShortPickupCode,
   pickupQrPayloadFromOrder,
   readPickupQrToken,
+  rememberPickupCode,
   rememberPickupQrToken,
+  resetLegacyPickupPurgeForTests,
+  resolvePickupCode,
   resolvePickupQrToken,
   shouldShowPickupQr,
   shouldShowPickupSurface,
@@ -49,17 +52,31 @@ describe('pickup-qr', () => {
     localStorage.clear();
   });
 
-  it('guarda el token en localStorage para una visita nueva', () => {
+  it('guarda el QR solo en sessionStorage, nunca en localStorage (VSEC-16)', () => {
     rememberPickupQrToken('ord-1', 'pickup-secret');
-    expect(localStorage.getItem('vaiinilla.buyer.pickup-qr.v1.ord-1')).toBe('pickup-secret');
-    sessionStorage.clear();
+    expect(sessionStorage.getItem('vaiinilla.buyer.pickup-qr.v1.ord-1')).toBe('pickup-secret');
+    expect(localStorage.getItem('vaiinilla.buyer.pickup-qr.v1.ord-1')).toBeNull();
     expect(readPickupQrToken('ord-1')).toBe('pickup-secret');
+    sessionStorage.clear();
+    expect(readPickupQrToken('ord-1')).toBeNull();
   });
 
-  it('migra un token viejo de sessionStorage a localStorage', () => {
-    sessionStorage.setItem('vaiinilla.buyer.pickup-qr.v1.ord-1', 'legacy-token');
-    expect(readPickupQrToken('ord-1')).toBe('legacy-token');
-    expect(localStorage.getItem('vaiinilla.buyer.pickup-qr.v1.ord-1')).toBe('legacy-token');
+  it('guarda el código de 4 dígitos solo en sessionStorage', () => {
+    rememberPickupCode('ord-1', '1234');
+    expect(sessionStorage.getItem('vaiinilla.buyer.pickup-code.v1.ord-1')).toBe('1234');
+    expect(localStorage.getItem('vaiinilla.buyer.pickup-code.v1.ord-1')).toBeNull();
+    expect(resolvePickupCode(order({ codigo_recoger: null }))).toBe('1234');
+  });
+
+  it('borra el QR y el código que versiones anteriores dejaron en localStorage, sin tocar lo demás', () => {
+    resetLegacyPickupPurgeForTests();
+    localStorage.setItem('vaiinilla.buyer.pickup-qr.v1.ord-9', 'viejo');
+    localStorage.setItem('vaiinilla.buyer.pickup-code.v1.ord-9', '4321');
+    localStorage.setItem('vaiinilla.buyer.otra-cosa', 'se queda');
+    expect(readPickupQrToken('ord-9')).toBeNull();
+    expect(localStorage.getItem('vaiinilla.buyer.pickup-qr.v1.ord-9')).toBeNull();
+    expect(localStorage.getItem('vaiinilla.buyer.pickup-code.v1.ord-9')).toBeNull();
+    expect(localStorage.getItem('vaiinilla.buyer.otra-cosa')).toBe('se queda');
   });
 
   it('no usa el folio como secreto de QR', () => {

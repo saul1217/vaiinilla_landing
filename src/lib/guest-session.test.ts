@@ -84,6 +84,21 @@ describe('guest-session', () => {
     renewGuest.mockResolvedValue({ access_token: 'jwt', expires_in: 900, contexto: {}, invitado: { nombre: '' } });
     await guestSession('demo-a');
     expect(renewGuest).toHaveBeenCalledWith('demo-a', 'L'.repeat(43), { entradaToken: 'ent_1' });
+    // VSEC-16: la prueba de entrada vive en la pestaña, no en localStorage.
+    expect(sessionStorage.getItem('vaiinilla.buyer.guest.entry.v1')).toContain('ent_1');
+    expect(localStorage.getItem('vaiinilla.buyer.guest.entry.v1')).toBeNull();
+  });
+
+  it('borra la prueba de entrada que versiones anteriores dejaron en localStorage y no la usa', async () => {
+    localStorage.setItem('vaiinilla.buyer.guest.v1', JSON.stringify({ nombre: 'Lupi', llave: 'L'.repeat(43) }));
+    localStorage.setItem(
+      'vaiinilla.buyer.guest.entry.v1',
+      JSON.stringify({ slug: 'demo-a', token: 'ent_local', venceEn: new Date(Date.now() + 3600_000).toISOString() }),
+    );
+    renewGuest.mockResolvedValue({ access_token: 'jwt', expires_in: 900, contexto: {}, invitado: { nombre: 'Lupi' } });
+    await guestSession('demo-a');
+    expect(renewGuest).toHaveBeenCalledWith('demo-a', 'L'.repeat(43), {});
+    expect(localStorage.getItem('vaiinilla.buyer.guest.entry.v1')).toBeNull();
   });
 
   it('con la entrada vencida no reutiliza el qrToken guardado: renueva sin prueba', async () => {
