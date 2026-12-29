@@ -8726,3 +8726,5 @@ a.order-help__case:focus-visible { outline: 2px solid var(--text); outline-offse
 .pedir-intro__steps strong { color: var(--text); }
 .pedir-intro__links { margin-top: 16px; }
 .pedir-intro a { color: var(--text); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+/* Área táctil de 44x44 px en los enlaces del párrafo sin mover el texto: el padding agranda el área y el margen negativo lo compensa, así la línea no crece. */
+.pedir-intro__links a { display: inline-block; box-sizing: border-box; min-width: 44px; min-height: 44px; padding: 11px 4px; margin: -11px -4px; }
