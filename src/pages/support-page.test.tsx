@@ -24,9 +24,7 @@ describe('SupportPage', () => {
     );
     expect(screen.getByText(/los pagos con tarjeta se procesan de forma segura/i)).toBeInTheDocument();
     expect(screen.queryByText(/stripe/i)).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /términos/i })).toHaveAttribute(
-      'href',
-      'https://app.vaiinilla.app/legal/terminos/2026-07',
-    );
+    expect(screen.getByRole('link', { name: /términos/i })).toHaveAttribute('href', 'https://app.vaiinilla.app/legal');
+    expect(screen.getByRole('link', { name: /privacidad/i })).toHaveAttribute('href', 'https://app.vaiinilla.app/legal');
   });
 });

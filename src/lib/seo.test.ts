@@ -172,6 +172,18 @@ describe('seo', () => {
     expect(redirects.map((r) => r.source)).toEqual(expect.arrayContaining(['/privacidad', '/terminos', '/legal']));
   });
 
+  it('vercel.json redirige /registro a /cuenta y /eliminar-cuenta a la app web de su entorno', () => {
+    const { redirects } = JSON.parse(readFileSync('vercel.json', 'utf8')) as {
+      redirects: { source: string; has?: { type: string; value: string }[]; destination: string; permanent: boolean }[];
+    };
+    expect(redirects.find((r) => r.source === '/registro')).toEqual({ source: '/registro', destination: '/cuenta', permanent: false });
+    const eliminar = redirects.filter((r) => r.source === '/eliminar-cuenta');
+    expect(eliminar.map((r) => [r.has?.find((h) => h.type === 'host')?.value, r.destination, r.permanent])).toEqual([
+      ['vaiinilla.app', 'https://app.vaiinilla.app/eliminar-cuenta', false],
+      ['sand-user.vaiinilla.app', 'https://dev.vaiinilla.app/eliminar-cuenta', false],
+    ]);
+  });
+
   it('el sitemap lista solo las rutas públicas con URL absoluta', () => {
     const xml = sitemapXml('2026-11-03');
     expect(xml.match(/<loc>/g)).toHaveLength(3);
