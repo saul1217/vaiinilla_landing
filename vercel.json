@@ -47,6 +47,33 @@
       "source": "/legal",
       "destination": "https://app.vaiinilla.app/legal",
       "permanent": false
+    },
+    {
+      "source": "/registro",
+      "destination": "/cuenta",
+      "permanent": false
+    },
+    {
+      "source": "/eliminar-cuenta",
+      "has": [
+        {
+          "type": "host",
+          "value": "vaiinilla.app"
+        }
+      ],
+      "destination": "https://app.vaiinilla.app/eliminar-cuenta",
+      "permanent": false
+    },
+    {
+      "source": "/eliminar-cuenta",
+      "has": [
+        {
+          "type": "host",
+          "value": "sand-user.vaiinilla.app"
+        }
+      ],
+      "destination": "https://dev.vaiinilla.app/eliminar-cuenta",
+      "permanent": false
     }
   ],
   "headers": [
