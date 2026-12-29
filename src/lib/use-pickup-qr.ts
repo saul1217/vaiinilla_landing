@@ -10,7 +10,7 @@ import {
 } from './pickup-qr';
 import type { OrderDetail } from '../types/api';
 
-/** Resolve a pickup token from the order, localStorage, or GET /pedidos/:id/qr. */
+/** Resolve a pickup token from the order, sessionStorage, or GET /pedidos/:id/qr. */
 export function usePickupQrToken(order: OrderDetail | null, accessToken: string | null): string | null {
   const [token, setToken] = useState<string | null>(() => (order ? resolvePickupQrToken(order) : null));
   const failedIds = useRef(new Set<string>());

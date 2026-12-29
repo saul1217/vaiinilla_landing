@@ -2,6 +2,7 @@ import { isStripePaymentConfirmedByBackend } from './stripe-status';
 import type { DeliveryValidation, OrderDetail } from '../types/api';
 
 const STORAGE_PREFIX = 'vaiinilla.buyer.pickup-qr.v1.';
+const CODE_PREFIX = 'vaiinilla.buyer.pickup-code.v1.';
 
 /** Fields the API may send as the staff-scan payload. Never treat folio as a QR secret. */
 const QR_FIELD_KEYS = [
@@ -32,24 +33,55 @@ function readStore(store: Storage | undefined, orderId: string): string | null {
   return store.getItem(storageKey(orderId))?.trim() || null;
 }
 
-/** Persist the pickup token across visits. sessionStorage is wiped when the buyer leaves. */
+function sessionStore(): Storage | undefined {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+let legacyPurged = false;
+
+/**
+ * VSEC-16: el QR y el código de recoger ya no se guardan en localStorage (quedaban para siempre en
+ * el navegador). Se borran los que dejaron versiones anteriores, una vez por carga.
+ */
+export function purgeLegacyPickupStorage(): void {
+  if (legacyPurged || typeof window === 'undefined') return;
+  legacyPurged = true;
+  try {
+    const local = window.localStorage;
+    const keys: string[] = [];
+    for (let index = 0; index < local.length; index += 1) {
+      const key = local.key(index);
+      if (key && (key.startsWith(STORAGE_PREFIX) || key.startsWith(CODE_PREFIX))) keys.push(key);
+    }
+    keys.forEach((key) => local.removeItem(key));
+  } catch {
+    // Sin localStorage no hay nada que borrar.
+  }
+}
+
+/** Solo para pruebas: vuelve a permitir la limpieza de localStorage. */
+export function resetLegacyPickupPurgeForTests(): void {
+  legacyPurged = false;
+}
+
+/**
+ * El QR de recoger vive solo en sessionStorage (dura lo que la pestaña). En otra visita vuelve a
+ * llegar del servidor: en el pedido, en el seguimiento o por GET /pedidos/:id/qr.
+ */
 export function rememberPickupQrToken(orderId: string, token: string | null | undefined): void {
   if (typeof window === 'undefined' || !token?.trim()) return;
-  const value = token.trim();
-  writeStore(window.localStorage, orderId, value);
-  writeStore(window.sessionStorage, orderId, value);
+  purgeLegacyPickupStorage();
+  writeStore(sessionStore(), orderId, token.trim());
 }
 
 export function readPickupQrToken(orderId: string): string | null {
   if (typeof window === 'undefined') return null;
-  const local = readStore(window.localStorage, orderId);
-  if (local) return local;
-  const session = readStore(window.sessionStorage, orderId);
-  if (session) {
-    writeStore(window.localStorage, orderId, session);
-    return session;
-  }
-  return null;
+  purgeLegacyPickupStorage();
+  return readStore(sessionStore(), orderId);
 }
 
 function asToken(value: unknown): string | null {
@@ -80,23 +112,24 @@ export function persistPickupQrFromOrder(order: OrderDetail): string | null {
   return resolvePickupQrToken(order);
 }
 
-const CODE_PREFIX = 'vaiinilla.buyer.pickup-code.v1.';
 const PICKUP_CODE = /^\d{4}$/;
 
 /**
  * Los 4 dígitos que el cliente dicta en la barra si no le escanean el QR. Llegan con el QR al crear
- * el pedido o al recuperarlo; se guardan igual que el QR para verlos en otra visita.
+ * el pedido o al recuperarlo; se guardan igual que el QR, solo en sessionStorage.
  */
 export function rememberPickupCode(orderId: string, code: string | null | undefined): void {
   if (typeof window === 'undefined' || !code || !PICKUP_CODE.test(code.trim())) return;
-  window.localStorage.setItem(`${CODE_PREFIX}${orderId}`, code.trim());
+  purgeLegacyPickupStorage();
+  sessionStore()?.setItem(`${CODE_PREFIX}${orderId}`, code.trim());
 }
 
 export function resolvePickupCode(order: OrderDetail): string | null {
   const fromOrder = order.codigo_recoger?.trim();
   if (fromOrder && PICKUP_CODE.test(fromOrder)) return fromOrder;
   if (typeof window === 'undefined') return null;
-  const saved = window.localStorage.getItem(`${CODE_PREFIX}${order.id}`)?.trim();
+  purgeLegacyPickupStorage();
+  const saved = sessionStore()?.getItem(`${CODE_PREFIX}${order.id}`)?.trim();
   return saved && PICKUP_CODE.test(saved) ? saved : null;
 }
 

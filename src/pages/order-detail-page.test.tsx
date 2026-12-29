@@ -264,8 +264,8 @@ describe('OrderDetailPage', () => {
     expect(await screen.findByRole('img', { name: /código de retiro del pedido/i })).toBeInTheDocument();
   });
 
-  it('conserva el QR en localStorage si la visita nueva pierde sessionStorage', async () => {
-    localStorage.setItem('vaiinilla.buyer.pickup-qr.v1.ord-1', 'pickup-token');
+  it('no enseña un QR que quedó en localStorage: en una visita nueva solo vale el del servidor (VSEC-16)', async () => {
+    localStorage.setItem('vaiinilla.buyer.pickup-qr.v1.ord-1', 'token-viejo');
     sessionStorage.clear();
     getOrder.mockResolvedValue({
       ...stripeOrder({ metodo_pago: 'saldo', estado: 'listo' }),
@@ -273,7 +273,8 @@ describe('OrderDetailPage', () => {
       qr_token: undefined,
     });
     renderOrder();
-    expect(await screen.findByRole('img', { name: /código de retiro del pedido/i })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: /código de retiro/i })).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /código de retiro del pedido/i })).not.toBeInTheDocument();
   });
 
   it('en listo muestra folio de retiro si el API no envía secreto', async () => {

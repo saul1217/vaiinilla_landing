@@ -33,7 +33,8 @@ function saveGuest(guest: StoredGuest) {
 }
 
 // Prueba de escaneo del NFC/QR (QA-009): `entrada.token` llega con la sesión y vale hasta
-// `vence_en`; vencida, no hay prueba hasta escanear otra vez.
+// `vence_en`; vencida, no hay prueba hasta escanear otra vez. Vive en sessionStorage (VSEC-16):
+// dura lo que la pestaña, y en otra pestaña se escanea de nuevo.
 const ENTRY_KEY = 'vaiinilla.buyer.guest.entry.v1';
 
 interface StoredEntry {
@@ -44,7 +45,7 @@ interface StoredEntry {
 
 function readEntry(slug: string): StoredEntry | null {
   try {
-    const raw = localStorage.getItem(ENTRY_KEY);
+    const raw = sessionStorage.getItem(ENTRY_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as StoredEntry;
     if (parsed.slug !== slug || typeof parsed.token !== 'string') return null;
@@ -57,6 +58,16 @@ function readEntry(slug: string): StoredEntry | null {
 
 export function forgetGuestEntry() {
   try {
+    sessionStorage.removeItem(ENTRY_KEY);
+  } catch {
+    // nada que borrar
+  }
+  purgeLegacyEntry();
+}
+
+/** Versiones anteriores la dejaban en localStorage: se borra de ahí. */
+function purgeLegacyEntry() {
+  try {
     localStorage.removeItem(ENTRY_KEY);
   } catch {
     // nada que borrar
@@ -65,14 +76,16 @@ export function forgetGuestEntry() {
 
 function saveEntry(slug: string, entrada: GuestSessionResponse['entrada']) {
   if (!entrada?.token) return;
+  purgeLegacyEntry();
   try {
-    localStorage.setItem(ENTRY_KEY, JSON.stringify({ slug, token: entrada.token, venceEn: entrada.vence_en ?? null }));
+    sessionStorage.setItem(ENTRY_KEY, JSON.stringify({ slug, token: entrada.token, venceEn: entrada.vence_en ?? null }));
   } catch {
     // Sin almacenamiento: la prueba dura lo que la pestaña.
   }
 }
 
 function entryProof(slug: string): { espacioToken?: string; entradaToken?: string } {
+  purgeLegacyEntry();
   // Nunca se reutiliza el qrToken guardado: el espacio_token solo se manda justo tras
   // escanear (options.espacioToken); vencida la entrada, hay que escanear de nuevo.
   const entry = readEntry(slug);

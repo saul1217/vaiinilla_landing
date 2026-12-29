@@ -402,7 +402,9 @@ describe('CartPage', () => {
     expect(payload.items).toEqual([{ producto_id: 1, cantidad: 1, opcion_ids: [] }]);
     expect(JSON.stringify(payload)).not.toContain('"total"');
     expect(createOrder.mock.calls[0]?.[2]).toEqual(expect.any(String));
-    expect(localStorage.getItem('vaiinilla.buyer.pickup-qr.v1.ord-stripe')).toBe('pickup-token');
+    // VSEC-16: el QR de recoger solo vive en sessionStorage, nunca en localStorage.
+    expect(sessionStorage.getItem('vaiinilla.buyer.pickup-qr.v1.ord-stripe')).toBe('pickup-token');
+    expect(localStorage.getItem('vaiinilla.buyer.pickup-qr.v1.ord-stripe')).toBeNull();
     expect(stripePendingLib.readPendingStripeOrderId()).toBe('ord-stripe');
   });
 
