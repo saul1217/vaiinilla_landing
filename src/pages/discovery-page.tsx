@@ -203,10 +203,12 @@ export function DiscoveryPage() {
     );
   }
 
+  // Con la misma barra y el mismo main que la lista: al quedar lista la sesión el contenedor no
+  // se recorre (Lighthouse lo contaba como layout shift en /pedir).
   if (!ready) {
     return (
-      <AppShell tab="none">
-        <main id="main-content" className="alumno-main">
+      <AppShell tab="menu">
+        <main id="main-content" className="alumno-main alumno-main--discover">
           <p role="status">Preparando la lista…</p>
           <PedirIntro heading="h1" />
         </main>
@@ -306,10 +308,12 @@ export function DiscoveryPage() {
             {locating ? 'Buscando lugares…' : location ? 'Cerca de mí' : 'Usar mi ubicación'}
           </button>
         </div>
-        {loading && items.length === 0 ? <LoadingSkeleton shape="places" label="Cargando establecimientos…" /> : null}
         <div className="alumno-discovery">
           <div className="alumno-discovery__list">
-            {!loading && items.length === 0 && !error ? (
+            {/* El esqueleto ocupa el lugar de la lista: al llegar los lugares nada se recorre hacia arriba. */}
+            {loading && items.length === 0 ? (
+              <LoadingSkeleton shape="places" label="Cargando establecimientos…" />
+            ) : !loading && items.length === 0 && !error ? (
               query ? (
                 <div className="alumno-empty">
                   <img src="/vaini/cutout-frente-512.webp" alt="" />
@@ -359,7 +363,9 @@ export function DiscoveryPage() {
             )}
           </div>
         </div>
-        <PedirIntro />
+        {/* Aparece cuando ya hay lista (o error): mientras carga quedaría a la vista y la lista lo empujaría
+            hacia abajo. El HTML prerenderizado de /pedir ya lo trae para los buscadores. */}
+        {loading && items.length === 0 ? null : <PedirIntro />}
       </main>
     </AppShell>
   );
