@@ -35,10 +35,25 @@ export function isDevelopmentApiUrl(apiUrl: string): boolean {
   return apiUrl === '/api/v1' || apiUrl.includes('vaiinillaback-development.up.railway.app');
 }
 
+/**
+ * Hosts de la API de producción. `api.vaiinilla.app` es el dominio actual;
+ * `vaiinillaback.up.railway.app` se mantiene mientras siga en uso.
+ */
+export const PRODUCTION_API_HOSTS: readonly string[] = ['api.vaiinilla.app', 'vaiinillaback.up.railway.app'];
+
+function apiUrlHost(apiUrl: string): string | null {
+  try {
+    // Una ruta relativa (`/api/v1`) no tiene host: no es la API de producción.
+    return new URL(apiUrl.trim()).hostname.toLowerCase().replace(/\.$/, '');
+  } catch {
+    return null;
+  }
+}
+
+/** Compara el host exacto, no un pedazo del texto, para que un dominio parecido no cuente. */
 export function isProductionApiUrl(apiUrl: string): boolean {
-  return (
-    apiUrl.includes('vaiinillaback.up.railway.app') && !apiUrl.includes('vaiinillaback-development')
-  );
+  const host = apiUrlHost(apiUrl);
+  return host !== null && PRODUCTION_API_HOSTS.includes(host);
 }
 
 export function assertStripeKeyMatchesApi(key: string, apiUrl: string): void {

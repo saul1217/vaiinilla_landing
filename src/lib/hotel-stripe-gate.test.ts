@@ -4,6 +4,7 @@ import type { OrderDetail } from '../types/api';
 
 const DEV_API = 'https://vaiinillaback-development.up.railway.app/api/v1';
 const PROD_API = 'https://vaiinillaback.up.railway.app/api/v1';
+const NEW_PROD_API = 'https://api.vaiinilla.app/api/v1';
 
 describe('compuerta de Stripe del hotel (solo modo prueba)', () => {
   it('permite la tarjeta en development con pk_test_ y la API de development', () => {
@@ -22,6 +23,7 @@ describe('compuerta de Stripe del hotel (solo modo prueba)', () => {
 
   it('bloquea la API de producción', () => {
     expect(hotelCardBlock({ environment: 'development', envKey: 'pk_test_abc', apiUrl: PROD_API })).toBe('api');
+    expect(hotelCardBlock({ environment: 'development', envKey: 'pk_test_abc', apiUrl: NEW_PROD_API })).toBe('api');
   });
 
   it('bloquea claves live, secretas o desconocidas', () => {

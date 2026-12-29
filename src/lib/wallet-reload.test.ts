@@ -71,6 +71,9 @@ describe('wallet-reload', () => {
     expect(isCardReloadTestMode({ environment: 'development', apiUrl: 'http://127.0.0.1:4010/api/v1', envKey: null })).toBe(true);
     expect(isCardReloadTestMode({ environment: 'production', apiUrl: dev, envKey: null })).toBe(false);
     expect(isCardReloadTestMode({ environment: 'development', apiUrl: prod, envKey: null })).toBe(false);
+    expect(
+      isCardReloadTestMode({ environment: 'development', apiUrl: 'https://api.vaiinilla.app/api/v1', envKey: null }),
+    ).toBe(false);
     expect(isCardReloadTestMode({ environment: 'development', apiUrl: 'https://otro.example/api', envKey: null })).toBe(false);
     expect(isCardReloadTestMode({ environment: 'development', apiUrl: dev, envKey: 'pk_live_x' })).toBe(false);
     expect(isCardReloadTestMode({ environment: 'development', apiUrl: dev, envKey: 'sk_test_x' })).toBe(false);
