@@ -21,7 +21,7 @@
     "contrato:traer": "cp ../vaiinilla_back/contrato/openapi.json contrato/openapi.json && node contrato/revisar.mjs"
   },
   "dependencies": {
-    "@sentry/react": "^11.27.0",
+    "@sentry/react": "^11.29.0",
     "@stripe/react-stripe-js": "^8.0.1",
     "@stripe/stripe-js": "^10.5.1",
     "firebase": "^12.17.1",
@@ -39,7 +39,7 @@
     "@eslint/js": "^9.39.2",
     "@fontsource/poppins": "5.3.1",
     "@fontsource/roboto": "5.3.1",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
@@ -57,7 +57,7 @@
     "jsdom": "^27.4.0",
     "msw": "^2.12.4",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.76.0",
+    "typescript-eslint": "^8.77.0",
     "vite": "^7.3.8",
     "vite-plugin-pwa": "^1.3.0",
     "vitest": "^4.1.12"
